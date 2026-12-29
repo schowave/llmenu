@@ -464,3 +464,30 @@ func spendMsgs(msgs []tea.Msg) []tea.Msg {
 	}
 	return s
 }
+
+// Terminals with the Kitty keyboard protocol report Shift with Enter and
+// Backspace; Alt comes from any terminal that sends Option as Meta.
+func TestModifiedKeys(t *testing.T) {
+	for _, mod := range []tea.KeyMod{0, tea.ModShift, tea.ModAlt} {
+		p := newTestPicker(Options{})
+		typeText(p, "gpx")
+		p.Update(tea.KeyPressMsg{Code: tea.KeyBackspace, Mod: mod})
+		if p.query != "gp" {
+			t.Errorf("backspace with modifier %v: query %q", mod, p.query)
+		}
+		for _, code := range []rune{tea.KeyEnter, tea.KeyKpEnter} {
+			p := newTestPicker(Options{})
+			if _, cmd := p.Update(tea.KeyPressMsg{Code: code, Mod: mod}); cmd == nil || p.chosen < 0 {
+				t.Errorf("enter %v with modifier %v did not select", code, mod)
+			}
+		}
+	}
+}
+
+func TestPasteStaysOnOneLine(t *testing.T) {
+	p := newTestPicker(Options{})
+	p.Update(tea.PasteMsg{Content: "\tgpt\r\n"})
+	if p.query != "gpt" {
+		t.Errorf("query %q", p.query)
+	}
+}

@@ -4,7 +4,23 @@ What changed for people using llmenu. Each release on GitHub takes its notes fro
 
 ## Unreleased
 
+## v0.12.2 – 2026-12-29
+
+### Security fix: please update
+
+llmenu is now built with Go 1.27.5, which fixes GO-2026-7038, GO-2026-7049, GO-2026-7051 and GO-2026-7052 in the standard library. govulncheck reports the vulnerable code as reachable from llmenu. v0.12.1 and earlier are affected.
+
+```sh
+brew update && brew upgrade --cask llmenu        # Homebrew
+scoop update; scoop update llmenu                # Scoop
+go install github.com/schowave/llmenu/cmd/llmenu@latest   # Go
+```
+
+### Also new
+
 - The menu and the dialogs now run on version 2 of Charm's terminal libraries (Bubble Tea, Lip Gloss, Huh, Bubbles). They should look and work as before; if something in the menu or in `llmenu setup` looks or reacts differently, please open an issue.
+- Pasting a copied line into the menu's search works even if it ends in a line break.
+- **`go install` needs Go 1.27.5 or later.**
 
 ## v0.12.1 – 2026-11-13
 
