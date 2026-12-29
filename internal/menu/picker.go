@@ -178,11 +178,12 @@ func (p *picker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		p.width, p.height = msg.Width, msg.Height
 		p.scroll()
 	case tea.PasteMsg:
-		// Pasted text goes into the search, as typed text does.
-		p.query += msg.Content
+		// Pasted text goes into the search, as typed text does, but on one
+		// line: a line break would match no model and break the layout.
+		p.query += strings.Join(strings.Fields(msg.Content), " ")
 		p.refilter()
 	case tea.KeyPressMsg:
-		switch msg.String() {
+		switch keyName(msg) {
 		case "esc", "ctrl+c":
 			p.aborted = true
 			return p, tea.Quit
@@ -224,6 +225,21 @@ func (p *picker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	}
 	return p, nil
+}
+
+// keyName is the key without modifiers that make no difference in the menu:
+// Alt, and Shift with Enter or Backspace, which terminals with the Kitty
+// keyboard protocol report. The keypad's Enter counts as Enter.
+func keyName(k tea.KeyPressMsg) string {
+	k.Mod &^= tea.ModAlt
+	switch k.Code {
+	case tea.KeyKpEnter:
+		k.Code = tea.KeyEnter
+		k.Mod &^= tea.ModShift
+	case tea.KeyEnter, tea.KeyBackspace:
+		k.Mod &^= tea.ModShift
+	}
+	return k.String()
 }
 
 func (p *picker) step(n int) {
