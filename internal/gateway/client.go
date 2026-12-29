@@ -349,7 +349,8 @@ func (i budgetInfo) budget(scope string) Budget {
 // getJSON reads the object in field of the response from path into v; an
 // empty field reads the whole response.
 func (c Client) getJSON(ctx context.Context, path string, query url.Values, field string, v any) error {
-	u, err := url.JoinPath(c.BaseURL, path)
+	// path is always a constant of this package, never user input
+	u, err := url.JoinPath(c.BaseURL, path) //nolint:gosec // G125, see above
 	if err != nil {
 		return fmt.Errorf("gateway URL %q: %w", c.BaseURL, err)
 	}
